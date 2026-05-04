@@ -1,0 +1,227 @@
+# =============================================================================
+# T2V-Eval Configuration - pyramid-forcing-strategy-scan
+# 16 groups for Pyramid Forcing strategy scan on local videos
+# VBench-Long lite 12D, 32 videos per group
+# 123 latent frames x VAE 4 = 492 actual frames, sampled at 60% = 295 frames
+# =============================================================================
+
+dataset:
+  repo_id: "kv-compression/AdaHead"
+  split: "train"
+  use_local_videos: true
+  local_video_dir: "local/pyramid-forcing-strategy-scan"
+  prompt_files_by_group:
+    "base_cap4": "local/pyramid-forcing-strategy-scan/base_cap4/prompts.csv"
+    "cyclic_p12": "local/pyramid-forcing-strategy-scan/cyclic_p12/prompts.csv"
+    "cyclic_p3": "local/pyramid-forcing-strategy-scan/cyclic_p3/prompts.csv"
+    "cyclic_p4": "local/pyramid-forcing-strategy-scan/cyclic_p4/prompts.csv"
+    "cyclic_p6": "local/pyramid-forcing-strategy-scan/cyclic_p6/prompts.csv"
+    "cyclic_p8": "local/pyramid-forcing-strategy-scan/cyclic_p8/prompts.csv"
+    "merge_p1": "local/pyramid-forcing-strategy-scan/merge_p1/prompts.csv"
+    "merge_p2": "local/pyramid-forcing-strategy-scan/merge_p2/prompts.csv"
+    "merge_p3": "local/pyramid-forcing-strategy-scan/merge_p3/prompts.csv"
+    "merge_p4": "local/pyramid-forcing-strategy-scan/merge_p4/prompts.csv"
+    "merge_p6": "local/pyramid-forcing-strategy-scan/merge_p6/prompts.csv"
+    "stride_s12": "local/pyramid-forcing-strategy-scan/stride_s12/prompts.csv"
+    "stride_s3": "local/pyramid-forcing-strategy-scan/stride_s3/prompts.csv"
+    "stride_s4": "local/pyramid-forcing-strategy-scan/stride_s4/prompts.csv"
+    "stride_s6": "local/pyramid-forcing-strategy-scan/stride_s6/prompts.csv"
+    "stride_s8": "local/pyramid-forcing-strategy-scan/stride_s8/prompts.csv"
+  # Current pipeline accepts one fallback prompt_file.
+  # Assume all groups share the same prompt schema keyed by video_id.
+  # If prompts differ by group, merge them first and then update prompt_file.
+  prompt_file: "local/pyramid-forcing-strategy-scan/base_cap4/prompts.csv"
+  video_dir: "videos/pyramid-forcing-strategy-scan"
+
+groups:
+  - name: "base_cap4"
+    description: "Base cap4"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "cyclic_p12"
+    description: "Cyclic p12"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "cyclic_p3"
+    description: "Cyclic p3"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "cyclic_p4"
+    description: "Cyclic p4"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "cyclic_p6"
+    description: "Cyclic p6"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "cyclic_p8"
+    description: "Cyclic p8"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "merge_p1"
+    description: "Merge p1"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "merge_p2"
+    description: "Merge p2"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "merge_p3"
+    description: "Merge p3"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "merge_p4"
+    description: "Merge p4"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "merge_p6"
+    description: "Merge p6"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "stride_s12"
+    description: "Stride s12"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "stride_s3"
+    description: "Stride s3"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "stride_s4"
+    description: "Stride s4"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "stride_s6"
+    description: "Stride s6"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "stride_s8"
+    description: "Stride s8"
+    latent_frames: 123
+    actual_frames: 492
+
+group_categories:
+  by_strategy:
+    base:
+      - "base_cap4"
+    cyclic:
+      - "cyclic_p12"
+      - "cyclic_p3"
+      - "cyclic_p4"
+      - "cyclic_p6"
+      - "cyclic_p8"
+    merge:
+      - "merge_p1"
+      - "merge_p2"
+      - "merge_p3"
+      - "merge_p4"
+      - "merge_p6"
+    stride:
+      - "stride_s12"
+      - "stride_s3"
+      - "stride_s4"
+      - "stride_s6"
+      - "stride_s8"
+  by_period:
+    p1:
+      - "merge_p1"
+    p2:
+      - "merge_p2"
+    p3:
+      - "cyclic_p3"
+      - "merge_p3"
+      - "stride_s3"
+    p4:
+      - "cyclic_p4"
+      - "merge_p4"
+      - "stride_s4"
+    p6:
+      - "cyclic_p6"
+      - "merge_p6"
+      - "stride_s6"
+    p8:
+      - "cyclic_p8"
+      - "stride_s8"
+    p12:
+      - "cyclic_p12"
+      - "stride_s12"
+
+protocol:
+  fps_eval: 8
+  num_frames: 295
+  resize: 256
+  frame_sampling: "uniform"
+  frame_padding: "loop"
+
+metrics:
+  enabled:
+    - "vbench_temporal"
+
+  vbench:
+    enabled: true
+    backend: "vbench_long"
+    use_long: true
+    strict_integrity: true
+    require_full_coverage: true
+    group_mismatch_warn_only: false
+    preprocess_workers: 48
+    slow_dims_fused: true
+    slow_dims_decode_total_workers: 48
+    slow_dims_decode_prefetch: 24
+    slow_dims_decode_backend: "decord"
+    slow_dims_shard_mode: "clip"
+    slow_dims_perf_window_clips: 5
+    slow_dims_stage_profile: true
+    grit_batch_parallel_enable: false
+    grit_batch_size: 1
+    grit_batch_adaptive_fallback_enable: false
+    appearance_style_batch_enable: true
+    appearance_style_batch_size: 16
+    dynamic_degree_batch_enable: true
+    dynamic_degree_pair_batch_size: 8
+    batch_accel_fp16_enable: false
+    batch_accel_strict_fp32: true
+    scale_to_percent: []
+    profile_output: "group_summary_lite12d.csv"
+    dimension_profile: "long_12"
+    mode: "long_custom_input"
+    use_semantic_splitting: false
+    clip_length_config: "clip_length_mix.yaml"
+    static_filter_flag: false
+    scene_threshold: 35.0
+    sb_clip2clip_feat_extractor: "dino"
+    bg_clip2clip_feat_extractor: "clip"
+    subtasks:
+      - "subject_consistency"
+      - "background_consistency"
+      - "temporal_flickering"
+      - "motion_smoothness"
+      - "temporal_style"
+      - "appearance_style"
+      - "scene"
+      - "human_action"
+      - "overall_consistency"
+      - "dynamic_degree"
+      - "imaging_quality"
+      - "aesthetic_quality"
+
+runtime:
+  device: "cuda"
+  batch_size: 1
+  num_workers: 4
+  seed: 42
+
+paths:
+  cache_dir: "./eval_cache"
+  output_dir: "./outputs/pyramid-forcing-strategy-scan"
+  metadata_file: "metadata.csv"
+  processed_metadata: "processed_metadata.csv"
+  per_video_metrics: "per_video_metrics.csv"
+  group_summary: "group_summary.csv"
+  runtime_csv: "runtime.csv"
+  figures_dir: "./outputs/pyramid-forcing-strategy-scan/figs"
+  experiment_output: "pyramid-forcing-strategy-scan.csv"
+
+logging:
+  level: "INFO"
+  log_file: "./outputs/pyramid-forcing-strategy-scan/eval.log"
+  console: true
