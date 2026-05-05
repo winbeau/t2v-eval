@@ -47,6 +47,7 @@
     "vbench_pyramid-forcing-strategy-scan.csv",
     "vbench_pyramid-forcing-sweep.csv",
     "vbench_pyramid-forcing-thp35-30s.csv",
-    "vbench_strategy-ablation.csv"
+    "vbench_strategy-ablation.csv",
+    "vbench_strategy-cap-sweep.csv"
   ]
 }
