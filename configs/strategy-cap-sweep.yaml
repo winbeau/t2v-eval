@@ -1,0 +1,226 @@
+# =============================================================================
+# T2V-Eval Configuration - strategy-cap-sweep
+# 16 groups for strategy cap sweep on local videos
+# VBench-Long lite 12D, 32 videos per group
+# 123 latent frames x VAE 4 = 492 actual frames, sampled at 60% = 295 frames
+# =============================================================================
+
+dataset:
+  repo_id: "kv-compression/AdaHead"
+  split: "train"
+  use_local_videos: true
+  local_video_dir: "local/strategy-cap-sweep"
+  prompt_files_by_group:
+    "bestgeom_cap4": "local/strategy-cap-sweep/bestgeom_cap4/prompts.csv"
+    "cyclic_cap1": "local/strategy-cap-sweep/cyclic_cap1/prompts.csv"
+    "cyclic_cap2": "local/strategy-cap-sweep/cyclic_cap2/prompts.csv"
+    "cyclic_cap3": "local/strategy-cap-sweep/cyclic_cap3/prompts.csv"
+    "cyclic_cap4": "local/strategy-cap-sweep/cyclic_cap4/prompts.csv"
+    "cyclic_cap5": "local/strategy-cap-sweep/cyclic_cap5/prompts.csv"
+    "merge_cap1": "local/strategy-cap-sweep/merge_cap1/prompts.csv"
+    "merge_cap2": "local/strategy-cap-sweep/merge_cap2/prompts.csv"
+    "merge_cap3": "local/strategy-cap-sweep/merge_cap3/prompts.csv"
+    "merge_cap4": "local/strategy-cap-sweep/merge_cap4/prompts.csv"
+    "merge_cap5": "local/strategy-cap-sweep/merge_cap5/prompts.csv"
+    "stride_cap1": "local/strategy-cap-sweep/stride_cap1/prompts.csv"
+    "stride_cap2": "local/strategy-cap-sweep/stride_cap2/prompts.csv"
+    "stride_cap3": "local/strategy-cap-sweep/stride_cap3/prompts.csv"
+    "stride_cap4": "local/strategy-cap-sweep/stride_cap4/prompts.csv"
+    "stride_cap5": "local/strategy-cap-sweep/stride_cap5/prompts.csv"
+  # Current pipeline accepts one fallback prompt_file.
+  # Assume all groups share the same prompt schema keyed by video_id.
+  # If prompts differ by group, merge them first and then update prompt_file.
+  prompt_file: "local/strategy-cap-sweep/bestgeom_cap4/prompts.csv"
+  video_dir: "videos/strategy-cap-sweep"
+
+groups:
+  - name: "bestgeom_cap4"
+    description: "Bestgeom cap4"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "cyclic_cap1"
+    description: "Cyclic cap1"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "cyclic_cap2"
+    description: "Cyclic cap2"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "cyclic_cap3"
+    description: "Cyclic cap3"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "cyclic_cap4"
+    description: "Cyclic cap4"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "cyclic_cap5"
+    description: "Cyclic cap5"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "merge_cap1"
+    description: "Merge cap1"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "merge_cap2"
+    description: "Merge cap2"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "merge_cap3"
+    description: "Merge cap3"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "merge_cap4"
+    description: "Merge cap4"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "merge_cap5"
+    description: "Merge cap5"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "stride_cap1"
+    description: "Stride cap1"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "stride_cap2"
+    description: "Stride cap2"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "stride_cap3"
+    description: "Stride cap3"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "stride_cap4"
+    description: "Stride cap4"
+    latent_frames: 123
+    actual_frames: 492
+  - name: "stride_cap5"
+    description: "Stride cap5"
+    latent_frames: 123
+    actual_frames: 492
+
+group_categories:
+  by_strategy:
+    bestgeom:
+      - "bestgeom_cap4"
+    cyclic:
+      - "cyclic_cap1"
+      - "cyclic_cap2"
+      - "cyclic_cap3"
+      - "cyclic_cap4"
+      - "cyclic_cap5"
+    merge:
+      - "merge_cap1"
+      - "merge_cap2"
+      - "merge_cap3"
+      - "merge_cap4"
+      - "merge_cap5"
+    stride:
+      - "stride_cap1"
+      - "stride_cap2"
+      - "stride_cap3"
+      - "stride_cap4"
+      - "stride_cap5"
+  by_cap:
+    cap1:
+      - "cyclic_cap1"
+      - "merge_cap1"
+      - "stride_cap1"
+    cap2:
+      - "cyclic_cap2"
+      - "merge_cap2"
+      - "stride_cap2"
+    cap3:
+      - "cyclic_cap3"
+      - "merge_cap3"
+      - "stride_cap3"
+    cap4:
+      - "bestgeom_cap4"
+      - "cyclic_cap4"
+      - "merge_cap4"
+      - "stride_cap4"
+    cap5:
+      - "cyclic_cap5"
+      - "merge_cap5"
+      - "stride_cap5"
+
+protocol:
+  fps_eval: 8
+  num_frames: 295
+  resize: 256
+  frame_sampling: "uniform"
+  frame_padding: "loop"
+
+metrics:
+  enabled:
+    - "vbench_temporal"
+
+  vbench:
+    enabled: true
+    backend: "vbench_long"
+    use_long: true
+    strict_integrity: true
+    require_full_coverage: true
+    group_mismatch_warn_only: false
+    preprocess_workers: 48
+    slow_dims_fused: true
+    slow_dims_decode_total_workers: 48
+    slow_dims_decode_prefetch: 24
+    slow_dims_decode_backend: "decord"
+    slow_dims_shard_mode: "clip"
+    slow_dims_perf_window_clips: 5
+    slow_dims_stage_profile: true
+    grit_batch_parallel_enable: false
+    grit_batch_size: 1
+    grit_batch_adaptive_fallback_enable: false
+    appearance_style_batch_enable: true
+    appearance_style_batch_size: 16
+    dynamic_degree_batch_enable: true
+    dynamic_degree_pair_batch_size: 8
+    batch_accel_fp16_enable: false
+    batch_accel_strict_fp32: true
+    scale_to_percent: []
+    profile_output: "group_summary_lite12d.csv"
+    dimension_profile: "long_12"
+    mode: "long_custom_input"
+    use_semantic_splitting: false
+    clip_length_config: "clip_length_mix.yaml"
+    static_filter_flag: false
+    scene_threshold: 35.0
+    sb_clip2clip_feat_extractor: "dino"
+    bg_clip2clip_feat_extractor: "clip"
+    subtasks:
+      - "subject_consistency"
+      - "background_consistency"
+      - "temporal_flickering"
+      - "motion_smoothness"
+      - "temporal_style"
+      - "appearance_style"
+      - "scene"
+      - "human_action"
+      - "overall_consistency"
+      - "dynamic_degree"
+      - "imaging_quality"
+      - "aesthetic_quality"
+
+runtime:
+  device: "cuda"
+  batch_size: 1
+  num_workers: 4
+  seed: 42
+
+paths:
+  cache_dir: "./eval_cache"
+  output_dir: "./outputs/strategy-cap-sweep"
+  metadata_file: "metadata.csv"
+  processed_metadata: "processed_metadata.csv"
+  per_video_metrics: "per_video_metrics.csv"
+  group_summary: "group_summary.csv"
+  runtime_csv: "runtime.csv"
+  figures_dir: "./outputs/strategy-cap-sweep/figs"
+  experiment_output: "strategy-cap-sweep.csv"
+
+logging:
+  level: "INFO"
+  log_file: "./outputs/strategy-cap-sweep/eval.log"
+  console: true
