@@ -1,0 +1,120 @@
+denoising_step_list:
+- 1000
+- 750
+- 500
+- 250
+warp_denoising_step: true
+num_frame_per_block: 3
+model_kwargs:
+  local_attn_size: -1
+  timestep_shift: 5.0
+
+# Sink+recent only. Sink settings mirror configs/pyramid-forcing.yaml.
+use_headkv: true
+use_adaptive_headkv: true
+headkv_config_path: configs/head_configs/best_labels.csv
+headkv_policy_csv_path: configs/head_configs/best_labels.csv
+headkv_default_capacity: 32760
+headkv_frame_seq_length: 1560
+headkv_code_map:
+  "-1": 32760
+  "1": 32760
+  "2": 32760
+
+headkv_capture_frame_id_mode: mapped
+headkv_readout_cache_enabled: true
+headkv_prompt_v_cache_enabled: true
+headkv_dynamic_capacity: 31200
+headkv_sink_tokens: 4680
+decoupled_sink_tokens: 0
+sink_grid_decoupling: true
+
+headkv_dynamic_rope_mode: window_clamp
+sink_time_clamp_min: 18
+sink_time_clamp_max: 21
+decoupled_sink_time_lag: 0
+history_time_mapping_mode: none
+history_relative_t_max: 21
+history_time_soft_factor: 1.0
+
+# Disable all middle strategies; only static sink + local recent remain.
+cyclic_enabled: false
+cyclic_period: 6
+cyclic_bucket_cap: 0
+cyclic_osc_only: true
+cyclic_dynamic_rope: true
+
+stride_enabled: false
+stride_interval: 6
+stride_capacity: 0
+stride_dynamic_rope: true
+
+merge_enabled: false
+merge_patch_size: 2
+merge_capacity: 0
+merge_dynamic_rope: true
+
+lag_enabled: false
+headkv_lag_offsets: []
+headkv_lag_history: 21
+lag_dynamic_rope: false
+
+# Same per-label sink as pyramid-forcing.yaml:
+#   osc (-1): sink1
+#   sta+ (1): sink3
+#   sta- (2): sink3
+headkv_osc_sink_frames: 1
+headkv_stable_sink_frames: 3
+headkv_label_sink_frames_map:
+  "-1": 1
+  "1": 3
+  "2": 3
+
+headkv_recent_frames: 4
+headkv_stable_recent_frames: 4
+headkv_stable_policy_enabled: false
+headkv_disable_osc_sink: false
+
+# A-F taxonomy-aware recent routing:
+#   anchor = E_ANCHOR_SPARSE: recent12
+#   wave   = B_RHYTHM_DRIVER + D_CYCLE_ATTENDER: recent10
+#   veil   = C_WINDOW_SMOOTHER: recent5
+#   A/F stay at recent4.
+headkv_af_policy_enabled: true
+headkv_af_csv_path: configs/head_configs/af_classification.csv
+headkv_af_group_dir: cache/attn/layerwise_dynamic21_top1_5/stats/taxonomy_heads
+headkv_af_manifest_path: cache/attn/layerwise_dynamic21_top1_5/stats/taxonomy_heads/taxonomy_heads_manifest.csv
+headkv_af_recent_frames_map:
+  A: 4
+  B: 10
+  C: 5
+  D: 10
+  E: 12
+  F: 4
+
+# Explicit zero/false AF maps prevent built-in AF defaults from adding phase,
+# lag, or stride behavior.
+headkv_af_phase_bucket_map:
+  A: 0
+  B: 0
+  C: 0
+  D: 0
+  E: 0
+  F: 0
+headkv_af_lag_offsets_map:
+  A: []
+  B: []
+  C: []
+  D: []
+  E: []
+  F: []
+headkv_af_stride_enabled_map:
+  A: false
+  B: false
+  C: false
+  D: false
+  E: false
+  F: false
+
+update_interval: 1
+semantic_seed_ratio: 0.01

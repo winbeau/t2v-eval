@@ -2,6 +2,7 @@
   "files": [
     "Exp-K_StaOscCompression.csv",
     "Exp_OscStable_Head_Window.csv",
+    "aggregate_vbench_prompts128-30s_first32.csv",
     "group_summary.csv",
     "group_summary_vbench_prompts128-30s-v2.csv",
     "group_summary_vbench_prompts128-60s-v2.csv",
@@ -21,6 +22,7 @@
     "vbench_ablation-method3.csv",
     "vbench_addition-30s.csv",
     "vbench_addition-60s.csv",
+    "vbench_append-May6.csv",
     "vbench_causal-forcing-30s.csv",
     "vbench_causal-forcing-60s.csv",
     "vbench_causal-forcing-rerun-30s.csv",
