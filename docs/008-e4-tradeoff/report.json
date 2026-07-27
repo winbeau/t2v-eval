@@ -1,0 +1,115 @@
+{
+  "baseline": "causal-forcing-30s",
+  "treatment": "causal-forcing-pyramid-30s",
+  "n_prompts": 128,
+  "dynamic_degree": {
+    "baseline_mean": 0.612305,
+    "treatment_mean": 0.827148,
+    "mean_delta": 0.214844,
+    "n_increased": 71,
+    "n_decreased": 19,
+    "n_unchanged": 38
+  },
+  "dims": {
+    "motion_smoothness": {
+      "baseline_mean": 0.984844,
+      "treatment_mean": 0.972267,
+      "mean_delta": -0.012577,
+      "win_rate": 0.1172,
+      "wilcoxon_p": 2.71e-19,
+      "paired_corr_with_delta_motion": {
+        "pearson": 0.0899,
+        "pearson_ci95": [
+          -0.0507,
+          0.2387
+        ],
+        "spearman": 0.0903
+      },
+      "cross_sectional_corr_with_motion": {
+        "baseline": {
+          "spearman": -0.3895,
+          "ci95": [
+            -0.5313,
+            -0.2277
+          ],
+          "excludes_zero": true
+        },
+        "treatment": {
+          "spearman": -0.6214,
+          "ci95": [
+            -0.723,
+            -0.4965
+          ],
+          "excludes_zero": true
+        }
+      },
+      "by_delta_motion_tercile": [
+        {
+          "delta_motion_mean": -0.0916,
+          "delta_quality_mean": -0.015867,
+          "n": 43
+        },
+        {
+          "delta_motion_mean": 0.1235,
+          "delta_quality_mean": -0.012404,
+          "n": 43
+        },
+        {
+          "delta_motion_mean": 0.622,
+          "delta_quality_mean": -0.009386,
+          "n": 42
+        }
+      ]
+    },
+    "imaging_quality": {
+      "baseline_mean": 0.696639,
+      "treatment_mean": 0.686427,
+      "mean_delta": -0.010212,
+      "win_rate": 0.4297,
+      "wilcoxon_p": 0.07182,
+      "paired_corr_with_delta_motion": {
+        "pearson": -0.1167,
+        "pearson_ci95": [
+          -0.3048,
+          0.0703
+        ],
+        "spearman": -0.14
+      },
+      "cross_sectional_corr_with_motion": {
+        "baseline": {
+          "spearman": -0.1384,
+          "ci95": [
+            -0.3118,
+            0.0421
+          ],
+          "excludes_zero": false
+        },
+        "treatment": {
+          "spearman": -0.2597,
+          "ci95": [
+            -0.4132,
+            -0.093
+          ],
+          "excludes_zero": true
+        }
+      },
+      "by_delta_motion_tercile": [
+        {
+          "delta_motion_mean": -0.0916,
+          "delta_quality_mean": 0.000176,
+          "n": 43
+        },
+        {
+          "delta_motion_mean": 0.1235,
+          "delta_quality_mean": -0.023422,
+          "n": 43
+        },
+        {
+          "delta_motion_mean": 0.622,
+          "delta_quality_mean": -0.007323,
+          "n": 42
+        }
+      ]
+    }
+  }
+}
