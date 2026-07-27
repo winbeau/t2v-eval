@@ -81,10 +81,29 @@ METRIC_COLUMNS: dict[str, list[str]] = {
         "temporal_flickering",
         "overall_consistency",
     ],
+    "color_drift": [
+        # Signed columns say which way the palette moved. They are diagnostics,
+        # not quality scores: -0.2 saturation drift is not "better" than +0.1.
+        "sat_drift",
+        "lum_drift",
+        "hue_drift",
+        # Magnitudes have the direction needed for paired win rates.
+        "sat_drift_abs",
+        "lum_drift_abs",
+        "hue_drift_abs",
+        "deltae_final",
+        "deltae_auc",
+    ],
 }
 
-LOWER_IS_BETTER: set[str] = set()
-DIRECTIONLESS: set[str] = set()
+LOWER_IS_BETTER = {
+    "sat_drift_abs",
+    "lum_drift_abs",
+    "hue_drift_abs",
+    "deltae_final",
+    "deltae_auc",
+}
+DIRECTIONLESS = {"sat_drift", "lum_drift", "hue_drift"}
 
 # Which VBench dimension each metric speaks to. Printed with the table so the
 # claim and the evidence never drift apart in the write-up.
@@ -107,6 +126,14 @@ CORROBORATES: dict[str, str] = {
     "background_consistency": "VBench itself (per-prompt, not independent)",
     "temporal_flickering": "VBench itself (per-prompt, not independent)",
     "overall_consistency": "VBench itself (per-prompt, not independent)",
+    "sat_drift": "colour drift direction (signed diagnostic)",
+    "lum_drift": "exposure drift direction (signed diagnostic)",
+    "hue_drift": "hue drift direction (signed diagnostic)",
+    "sat_drift_abs": "colour saturation stability",
+    "lum_drift_abs": "exposure stability",
+    "hue_drift_abs": "hue stability",
+    "deltae_final": "late-clip sampled-frame mean-colour stability",
+    "deltae_auc": "whole-clip global mean-colour stability",
 }
 
 
@@ -251,6 +278,8 @@ def main() -> None:
         "\nReminders before any of this goes in the paper:\n"
         "  - report these next to VBench dynamic_degree; a frozen clip scores\n"
         "    HIGHER on every IQA-family metric here\n"
+        "  - the colour-drift signed rows diagnose direction; their win rate is\n"
+        "    deliberately '--'. Use *_abs / deltae_* for lower-is-better wins\n"
         "  - the *_slope / *_drift rows are the long-video story and are the\n"
         "    part VBench-Long structurally cannot produce\n"
         "  - VideoReward VQ/MQ/TA are unnormalised; only differences are meaningful\n"

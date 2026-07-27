@@ -22,6 +22,13 @@ Usage:
         --group causal-forcing-30s:causal-forcing-30s/vbench_results \
         --group causal-forcing-pyramid-30s:causal-forcing-pyramid-30s/vbench_results \
         --out outputs/main-table-30s/vbench.csv
+
+    # Current runner: one already-per-video CSV containing every group. Duplicate
+    # video IDs are prefixed as g1_video_000 / g2_video_000 during evaluation;
+    # this mode removes only that runner-added prefix so the two arms pair again.
+    python scripts/vbench_to_paired_csv.py \
+        --runner-csv outputs/g3/vbench_g3.csv \
+        --out outputs/g3/vbench.csv
 """
 
 from __future__ import annotations
@@ -43,6 +50,7 @@ CANDIDATE_SCALES = (1.0, 1.0 / 100.0)
 SCALE_TOL = 1e-6
 
 CLIP_RE = re.compile(r"(video_\d+)[/_]")
+RUNNER_GROUP_PREFIX_RE = re.compile(r"^g\d+_")
 
 
 def video_id_of(clip_path: str) -> str:
@@ -89,16 +97,58 @@ def resolve_scale(dim: str, aggregate: float, by_video: dict[str, list[float]]) 
     )
 
 
+def load_runner_csv(path: Path, dims: list[str] | None) -> pd.DataFrame:
+    """Normalise the current runner's already-per-video, multi-group CSV.
+
+    When two groups both contain `video_000.mp4`, the runner makes the IDs unique
+    for VBench as `g1_video_000` and `g2_video_000`. That is necessary inside one
+    VBench invocation but destroys the join key for a paired comparison. Remove
+    only this generated prefix; never infer pairing from row order.
+    """
+    df = pd.read_csv(path)
+    required = {"group", "video_id"}
+    missing = required - set(df.columns)
+    if missing:
+        raise SystemExit(f"{path}: missing required columns {sorted(missing)}")
+
+    df["video_id"] = df["video_id"].astype(str).str.replace(RUNNER_GROUP_PREFIX_RE, "", regex=True)
+    if dims:
+        missing_dims = set(dims) - set(df.columns)
+        if missing_dims:
+            raise SystemExit(f"{path}: requested dimensions not found: {sorted(missing_dims)}")
+        df = df[["video_id", "group", *dims]]
+
+    duplicate = df.duplicated(["group", "video_id"], keep=False)
+    if duplicate.any():
+        bad = df.loc[duplicate, ["group", "video_id"]].head(10)
+        raise SystemExit(
+            f"{path}: duplicate (group, video_id) after prefix removal:\n"
+            f"{bad.to_string(index=False)}"
+        )
+
+    counts = df.groupby("group").size()
+    if counts.nunique() != 1:
+        raise SystemExit(
+            f"{path}: uneven per-group coverage after normalisation:\n{counts.to_string()}"
+        )
+    return df.sort_values(["group", "video_id"]).reset_index(drop=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    ap.add_argument(
+    source = ap.add_mutually_exclusive_group(required=True)
+    source.add_argument(
         "--group",
         action="append",
-        required=True,
         metavar="NAME:DIR",
         help="group label and its vbench_results directory; repeatable",
+    )
+    source.add_argument(
+        "--runner-csv",
+        type=Path,
+        help="current runner's per-video CSV containing all groups",
     )
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument(
@@ -108,6 +158,14 @@ def main() -> None:
         help="restrict to these dimensions (default: every available dimension)",
     )
     args = ap.parse_args()
+
+    if args.runner_csv:
+        merged = load_runner_csv(args.runner_csv, args.dims)
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        merged.to_csv(args.out, index=False)
+        print(f"{len(merged)} rows x {merged.shape[1] - 2} dimensions -> {args.out}")
+        print(merged.groupby("group").size().to_string())
+        return
 
     frames = []
     for spec in args.group:
