@@ -31,6 +31,7 @@
     "vbench_classify-ablation-thpx80.csv",
     "vbench_classify-ablation.csv",
     "vbench_classify-period-ablation.csv",
+    "vbench_first-prompts-four-v1-vbench12d.csv",
     "vbench_four-forcing-H200.csv",
     "vbench_framework-ablation.csv",
     "vbench_fullkv-30s.csv",
